@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Redirect…</title>
+
+<!-- sofortiger Redirect -->
+<meta http-equiv="refresh" content="0; url='https://jupitos.atlassian.net/wiki/spaces/Intranet/overview'">
+
+<script>
+  // Teams-external-open fallback
+  window.onload = () => {
+    try {
+      microsoftTeams.app.initialize().then(() => {
+        microsoftTeams.app.openLink("https://jupitos.atlassian.net/wiki/spaces/Intranet/overview");
+      });
+    } catch(e) {
+      window.location.href = "https://jupitos.atlassian.net/wiki/spaces/Intranet/overview";
+    }
+  };
+</script>
+
+</head>
+<body>Redirecting…</body>
+</html>
