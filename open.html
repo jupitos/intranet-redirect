@@ -1,15 +1,73 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-<meta charset="UTF-8" />
+  <meta charset="UTF-8" />
+  <title>jupitos Intranet</title>
 
-<!-- SOFORTIGER REDIRECT -->
-<meta http-equiv="refresh" content="0;url=https://jupitos.atlassian.net/wiki/spaces/Intranet/overview" />
+  <!-- Teams JavaScript SDK -->
+  <script src="https://res.cdn.office.net/teams-js/v2.0.0/js/MicrosoftTeams.min.js"></script>
 
-<title>Redirecting…</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: #f4f4f4;
+    }
+    .wrapper {
+      text-align: center;
+      padding: 24px 32px;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    p {
+      margin-bottom: 20px;
+      color: #555;
+    }
+    button {
+      font-size: 16px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #6264A7; /* Teams Farbe */
+      color: white;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
 
+  <script>
+    const INTRANET_URL = "https://jupitos.atlassian.net/wiki/spaces/Intranet/overview";
+
+    async function openIntranet() {
+      try {
+        if (window.microsoftTeams && microsoftTeams.app) {
+          await microsoftTeams.app.initialize();
+          await microsoftTeams.app.openLink(INTRANET_URL);
+        } else {
+          window.open(INTRANET_URL, "_blank");
+        }
+      } catch (e) {
+        window.open(INTRANET_URL, "_blank");
+      }
+    }
+  </script>
 </head>
 <body>
-Redirecting…
+  <div class="wrapper">
+    <h1>jupitos Intranet</h1>
+    <p>Hier klicken, um das Intranet im Browser zu öffnen.</p>
+    <button onclick="openIntranet()">Im Browser öffnen</button>
+  </div>
 </body>
 </html>
