@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>jupitos Intranet</title>
+
+  <!-- Teams JavaScript SDK -->
+  <script src="https://res.cdn.office.net/teams-js/v2.0.0/js/MicrosoftTeams.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-gradient-start: #0b1120;
+      --bg-gradient-end: #020617;
+      --card-bg: rgba(15, 23, 42, 0.98);
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.3);
+      --accent-strong: rgba(129, 140, 248, 0.6);
+      --text-main: #e5e7eb;
+      --text-sub: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.35), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.22), transparent 55%),
+        linear-gradient(160deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      overflow: hidden;
+    }
+
+    .wrapper {
+      position: relative;
+      width: 380px;
+      max-width: 94vw;
+      padding: 26px 26px 22px;
+      border-radius: 22px;
+      background: var(--card-bg);
+      box-shadow:
+        0 24px 80px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+
+    /* Glowing Orbits (Branding/Animation) */
+    .orbit {
+      position: absolute;
+      border-radius: 999px;
+      border: 1px solid var(--accent-soft);
+      opacity: 0.5;
+      filter: blur(0.2px);
+      animation: orbit-spin 26s linear infinite;
+      pointer-events: none;
+    }
+    .orbit.orbit-1 {
+      width: 260px;
+      height: 260px;
+      top: -140px;
+      right: -140px;
+      animation-duration: 28s;
+    }
+    .orbit.orbit-2 {
+      width: 220px;
+      height: 220px;
+      bottom: -120px;
+      left: -130px;
+      animation-duration: 32s;
+    }
+    .orbit.orbit-3 {
+      width: 140px;
+      height: 140px;
+      top: 76px;
+      right: -40px;
+      border-color: rgba(94, 234, 212, 0.35);
+      animation-duration: 22s;
+    }
+
+    .orbit-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      box-shadow: 0 0 14px var(--accent-strong);
+      top: 50%;
+      right: -3px;
+      transform: translateY(-50%);
+    }
+
+    @keyframes orbit-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.85);
+    }
+
+    .logo-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #eef2ff, #6366f1);
+      box-shadow:
+        0 0 0 3px rgba(129, 140, 248, 0.45),
+        0 0 24px rgba(129, 140, 248, 0.75);
+    }
+
+    .logo-text {
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5f5;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.18);
+      color: #bbf7d0;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 2px 0 4px;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    .viewport {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    /* Loader Row */
+
+    .loader-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, rgba(55, 65, 81, 0.65), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .loader-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .loader-spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      border-top-color: #e5e7eb;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loader-text-main {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .loader-text-sub {
+      font-size: 11px;
+      color: #cbd5f5;
+      opacity: 0.85;
+    }
+
+    .try-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+      background: rgba(15, 23, 42, 0.75);
+      white-space: nowrap;
+    }
+
+    /* Button */
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cta-button {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: radial-gradient(circle at 20% 0%, #a5b4fc, #6366f1);
+      color: #f9fafb;
+      box-shadow:
+        0 12px 30px rgba(79, 70, 229, 0.6),
+        0 0 0 1px rgba(99, 102, 241, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow:
+        0 16px 40px rgba(79, 70, 229, 0.9),
+        0 0 0 1px rgba(129, 140, 248, 0.7);
+    }
+
+    .cta-button:active {
+      transform: translateY(0);
+      box-shadow:
+        0 8px 18px rgba(79, 70, 229, 0.6),
+        0 0 0 1px rgba(129, 140, 248, 0.7);
+    }
+
+    .cta-icon {
+      font-size: 15px;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--text-sub);
+      text-align: right;
+      max-width: 140px;
+    }
+
+    /* Space Navigator */
+
+    .navigator {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(75, 85, 99, 0.75);
+    }
+
+    .navigator-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(148, 163, 184, 0.95);
+      margin-bottom: 8px;
+    }
+
+    .nav-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .nav-item {
+      position: relative;
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .nav-item:hover {
+      border-color: rgba(129, 140, 248, 0.9);
+      background: radial-gradient(circle at top left, rgba(55, 65, 81, 0.9), rgba(15, 23, 42, 0.98));
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.85);
+    }
+
+    .nav-title {
+      font-size: 11px;
+      font-weight: 500;
+      margin-bottom: 2px;
+      color: #e5e7eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-desc {
+      font-size: 10px;
+      color: rgba(156, 163, 175, 0.95);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-dot {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      right: 7px;
+      top: 7px;
+      background: rgba(129, 140, 248, 1);
+      box-shadow: 0 0 8px rgba(129, 140, 248, 1);
+      opacity: 0.85;
+    }
+
+    .footer-note {
+      margin-top: 8px;
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.9);
+      text-align: left;
+    }
+
+    .footer-note span {
+      color: #a5b4fc;
+    }
+
+    a.nav-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Animated brand orbits -->
+    <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+    <div class="orbit orbit-2"><div class="orbit-dot"></div></div>
+    <div class="orbit orbit-3"><div class="orbit-dot"></div></div>
+
+    <div class="content">
+      <div class="header-row">
+        <div class="logo-badge">
+          <div class="logo-circle"></div>
+          <div class="logo-text">jupitos intranet</div>
+        </div>
+        <div class="pill">Teams Launcher</div>
+      </div>
+
+      <h1>Intranet öffnen</h1>
+      <div class="subtitle">
+        Wir versuchen automatisch, das Intranet im Browser zu starten. Falls sich nichts öffnet, nutze den Button oder die Direktlinks.
+      </div>
+
+      <div class="viewport">
+        <!-- Loader + Status -->
+        <div class="loader-row">
+          <div class="loader-left">
+            <div class="loader-spinner"></div>
+            <div>
+              <div class="loader-text-main">Automatischer Start läuft …</div>
+              <div class="loader-text-sub">Wenn dein Browser das blockiert, einfach unten klicken.</div>
+            </div>
+          </div>
+          <div class="try-pill">1. Versuch</div>
+        </div>
+
+        <!-- Button + Hint -->
+        <div class="action-row">
+          <button class="cta-button" onclick="openIntranet(true)">
+            <span class="cta-icon">↗</span>
+            <span>Im Browser öffnen</span>
+          </button>
+          <div class="hint">
+            Tipp: Funktioniert in der Teams Desktop App am zuverlässigsten.
+          </div>
+        </div>
+      </div>
+
+      <!-- Space Navigator -->
+      <div class="navigator">
+        <div class="navigator-label">Intranet Schnellzugriff</div>
+        <div class="nav-list" id="navList">
+          <!-- wird per JS gefüllt -->
+        </div>
+        <div class="footer-note">
+          Automatischer Redirect + <span>Fallback über Links</span>, damit du immer hinkommst.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === Konfiguration ===
+    const INTRANET_BASE = "https://jupitos.atlassian.net/wiki";
+    const INTRANET_MAIN = INTRANET_BASE + "/spaces/Intranet/overview";
+
+    const SECTIONS = [
+      {
+        title: "Intranet Startseite",
+        desc: "Übersicht & News",
+        url: INTRANET_MAIN
+      },
+      {
+        title: "Team & Organisation",
+        desc: "Ansprechpartner, Org-Chart, Rollen",
+        url: INTRANET_BASE + "/spaces/Intranet/pages"
+      },
+      {
+        title: "Projekte & Kunden",
+        desc: "Aktuelle Initiativen & Status",
+        url: INTRANET_BASE + "/spaces/Intranet/pages"
+      },
+      {
+        title: "Wissensdatenbank",
+        desc: "Guides, How-Tos & Best Practices",
+        url: INTRANET_BASE + "/spaces/Intranet/pages"
+      }
+    ];
+
+    function buildNavigator() {
+      const navList = document.getElementById("navList");
+      navList.innerHTML = "";
+
+      SECTIONS.forEach((section, index) => {
+        const item = document.createElement("div");
+        item.className = "nav-item";
+
+        const link = document.createElement("a");
+        link.href = section.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "nav-link";
+
+        const title = document.createElement("div");
+        title.className = "nav-title";
+        title.textContent = section.title;
+
+        const desc = document.createElement("div");
+        desc.className = "nav-desc";
+        desc.textContent = section.desc;
+
+        const dot = document.createElement("div");
+        dot.className = "nav-dot";
+
+        link.appendChild(title);
+        link.appendChild(desc);
+        item.appendChild(link);
+
+        // nur bei den ersten zwei optisch hervorheben
+        if (index < 2) {
+          item.appendChild(dot);
+        }
+
+        navList.appendChild(item);
+      });
+    }
+
+    async function openIntranet(fromButton = false) {
+      const targetUrl = INTRANET_MAIN;
+
+      try {
+        if (window.microsoftTeams && microsoftTeams.app) {
+          await microsoftTeams.app.initialize();
+          await microsoftTeams.app.openLink(targetUrl);
+        } else {
+          // Wenn wir nicht in Teams laufen (z. B. Direktaufruf im Browser)
+          window.open(targetUrl, "_blank");
+        }
+      } catch (e) {
+        // Fallback in jedem Fall: im Browser öffnen
+        window.open(targetUrl, "_blank");
+      }
+
+      if (fromButton) {
+        // hier könntest du später Telemetrie etc. einbauen
+        console.log("Intranet über Button geöffnet.");
+      } else {
+        console.log("Automatischer Intranet-Start versucht.");
+      }
+    }
+
+    window.addEventListener("load", () => {
+      // Navigator-Bereich aufbauen
+      buildNavigator();
+
+      // Automatischer Redirect-Versuch nach kurzer Verzögerung
+      // (manche Umgebungen blocken das, dann bleibt der Button als Fallback)
+      setTimeout(() => {
+        openIntranet(false);
+      }, 700);
+    });
+  </script>
+</body>
+</html>
